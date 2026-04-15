@@ -1,0 +1,4 @@
+Food Invoice
+Total: ₹6000
+Vendor: Zomato
+Date: 22/02/2025

@@ -1,0 +1,216 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8" />
+<title>HR Dashboard - Reimbursement Tickets</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        max-width: 1200px;
+        margin: 20px auto;
+        padding: 20px;
+        background-color: #f5f5f5;
+    }
+    h2 {
+        color: #333;
+    }
+    .controls {
+        background: white;
+        padding: 15px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    label {
+        font-weight: bold;
+        margin-right: 10px;
+    }
+    select, button {
+        padding: 8px 15px;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        font-size: 14px;
+    }
+    button {
+        background-color: #2196F3;
+        color: white;
+        border: none;
+        cursor: pointer;
+        margin-left: 10px;
+    }
+    button:hover {
+        background-color: #0b7dda;
+    }
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        background: white;
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    thead {
+        background-color: #4CAF50;
+        color: white;
+    }
+    th, td {
+        padding: 12px;
+        text-align: left;
+        border-bottom: 1px solid #ddd;
+    }
+    tbody tr:hover {
+        background-color: #f5f5f5;
+    }
+    .status-open {
+        color: #FF9800;
+        font-weight: bold;
+    }
+    .status-approved {
+        color: #4CAF50;
+        font-weight: bold;
+    }
+    .status-rejected {
+        color: #f44336;
+        font-weight: bold;
+    }
+    .action-btn {
+        padding: 5px 10px;
+        margin: 0 5px;
+        font-size: 12px;
+    }
+    .approve-btn {
+        background-color: #4CAF50;
+    }
+    .approve-btn:hover {
+        background-color: #45a049;
+    }
+    .reject-btn {
+        background-color: #f44336;
+    }
+    .reject-btn:hover {
+        background-color: #da190b;
+    }
+</style>
+</head>
+<body>
+<h2>HR Reimbursement Tickets</h2>
+<div class="controls">
+    <label>Filter status:</label>
+    <select id="status">
+        <option value="open">Open</option>
+        <option value="approved">Approved</option>
+        <option value="rejected">Rejected</option>
+    </select>
+    <button id="refresh">Refresh</button>
+</div>
+
+<table id="ticketsTable">
+    <thead>
+        <tr>
+            <th>Ticket ID</th>
+            <th>Employee</th>
+            <th>Submission Total</th>
+            <th>Surplus Amount</th>
+            <th>Status</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td colspan="6" style="text-align: center;">Loading...</td>
+        </tr>
+    </tbody>
+</table>
+
+<script>
+async function load(status = 'open') {
+    try {
+        const res = await fetch('/hr/tickets?status=' + status);
+        const data = await res.json();
+        const tbody = document.querySelector('#ticketsTable tbody');
+        tbody.innerHTML = '';
+        
+        if (data.tickets.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="6" style="text-align: center;">No tickets found.</td></tr>';
+            return;
+        }
+        
+        data.tickets.forEach(t => {
+            const tr = document.createElement('tr');
+            const statusClass = 'status-' + t.status;
+            tr.innerHTML = `
+                <td>${t.ticket_id}</td>
+                <td>${t.employee_id} (${t.employee_level})</td>
+                <td>₹${t.submission_total || 0}</td>
+                <td>₹${t.surplus_amount || 0}</td>
+                <td class="${statusClass}">${t.status.toUpperCase()}</td>
+                <td>
+                    ${t.status === 'open' ? `
+                        <button class="action-btn approve-btn" onclick="approve(${t.ticket_id})">Approve</button>
+                        <button class="action-btn reject-btn" onclick="reject(${t.ticket_id})">Reject</button>
+                    ` : `
+                        <span style="color: #999;">${t.status === 'approved' ? 'Approved' : 'Rejected'}</span>
+                        ${t.hr_comment ? `<br><small style="color: #666;">${t.hr_comment}</small>` : ''}
+                    `}
+                </td>
+            `;
+            tbody.appendChild(tr);
+        });
+    } catch (error) {
+        const tbody = document.querySelector('#ticketsTable tbody');
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; color: red;">Error loading tickets: ' + error.message + '</td></tr>';
+    }
+}
+
+document.getElementById('refresh').addEventListener('click', () => {
+    load(document.getElementById('status').value);
+});
+
+async function approve(id) {
+    const amount = prompt('Enter approved extra amount (0 for none):', '0');
+    if (amount === null) return;
+    
+    const form = new FormData();
+    form.append('hr_decision_amount', amount);
+    form.append('hr_comment', 'Approved by HR via UI');
+    
+    try {
+        const res = await fetch('/hr/tickets/' + id + '/approve', { 
+            method: 'POST', 
+            body: form 
+        });
+        const data = await res.json();
+        alert(JSON.stringify(data, null, 2));
+        load(document.getElementById('status').value);
+    } catch (error) {
+        alert('Error: ' + error.message);
+    }
+}
+
+async function reject(id) {
+    const comment = prompt('Enter rejection comment:', 'Insufficient documentation');
+    if (comment === null) return;
+    
+    const form = new FormData();
+    form.append('hr_comment', comment);
+    
+    try {
+        const res = await fetch('/hr/tickets/' + id + '/reject', { 
+            method: 'POST', 
+            body: form 
+        });
+        const data = await res.json();
+        alert(JSON.stringify(data, null, 2));
+        load(document.getElementById('status').value);
+    } catch (error) {
+        alert('Error: ' + error.message);
+    }
+}
+
+// Initial load
+load();
+</script>
+</body>
+</html>
+
+

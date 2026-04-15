@@ -1,0 +1,17 @@
+.env
+.venv/
+venv/
+env/
+angle/
+
+__pycache__/
+*.py[cod]
+*.sqlite
+*.db
+
+backend/app/uploads/
+backend/app/data/
+chroma_db/
+
+.DS_Store
+Thumbs.db

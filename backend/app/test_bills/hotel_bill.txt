@@ -1,0 +1,5 @@
+Hotel Stay Invoice
+Total Amount: ₹18000
+GSTIN: 29ABCDE1234F2Z5
+Date: 22/02/2025
+Vendor: Taj Hotels

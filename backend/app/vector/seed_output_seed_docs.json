@@ -1,0 +1,49 @@
+[
+  {
+    "text": "EMPLOYEE\nREIMBURSEMENT\nPOLICY\nEffective Date: November 25, 2025\n1. Purpose\nThis policy establishes guidelines and procedures for\nreimbursing employees for eligible business-related expenses\nincurred in the performance of their duties. The policy ensures\nfair, consistent, and compliant expense reimbursement across\nall or ganizational levels.\n2. Scope\nThis policy applies to all employees who incur business-\nrelated expenses on behalf of the company . Reimbursement\nlimits are determined by employee grade and role as specified\nin this document.\n3. Reimbursement Limits by Grade\nThe maximum annual reimbursement  amounts for eligible\nexpenses are defined as follows:25/11/2025, 11:55 Employee Reimbursement Policy\nfile:///C:/Users/kshit/Downloads/reimbursement_policy.html 1/4\n\nEmployee\nGradePosition LevelMaximum Annual\nReimbursement\nSDE 1Software\nDevelopment\nEngineer I₹20,000\nSDE 2Software\nDevelopment\nEngineer II₹30,000\nSDE 3Software\nDevelopment\nEngineer III₹45,000\nManagerEngineering\nManager₹45,000\nNote:  These limits represent the maximum cumulative\namount that can be reimbursed per employee per fiscal\nyear (April 1 - March 31). Unused amounts do not carry\nforward to the next fiscal year .\n4. Eligible Expenses\nThe following categories of expenses are eligible for\nreimbursement under this policy:\nTravel Expenses:  Transportation costs including\nflights, train tickets, taxi/cab fares, and other\nconveyance char ges incurred for business purposes\nHotel Accommodation:  Lodging expenses during\nbusiness travel including room char ges and\napplicable taxes\nFood Expenses:  Meal costs incurred during business\ntravel or business-related activities25/11/2025, 11:55 Employee Reimbursement Policy\nfile:///C:/Users/kshit/Downloads/reimbursement_policy.html 2/4\n\n5. Submission Requirements\nTo receive reimbursement, employees must:\nSubmit expense reports within 30 days of incurring\nthe expense\nProvide original receipts or valid electronic receipts\nfor all expenses\nInclude a clear business purpose for each expense\nObtain prior approval for expenses exceeding ₹5,000\nper transaction\nEnsure all submissions comply with company travel\nand expense policies\n6. Policy Compliance\nEmployees are expected to exercise good judgment and fiscal\nresponsibility when incurring business expenses. Any misuse\nof the reimbursement policy , including submission of\nfraudulent claims, may result in discipl inary action up to and\nincluding termination of employment.\nHR Department\nDate: _________________Finance Department\nDate: _________________\nThis policy is subject to review and may be updated periodically . Employees will be\nnotified of any changes.\nDocument Version:  1.0 | Last Updated:  November 25, 202525/11/2025, 11:55 Employee Reimbursement Policy\nfile:///C:/Users/kshit/Downloads/reimbursement_policy.html 3/4\n\n25/11/2025, 11:55 Employee Reimbursement Policy\nfile:///C:/Users/kshit/Downloads/reimbursement_policy.html 4/4",
+    "metadata": {
+      "type": "full_policy",
+      "source": "data/policy/Employee Reimbursement Policy.pdf"
+    }
+  },
+  {
+    "text": "SDE-1 reimbursement slab: maximum reimbursement is INR 20000.",
+    "metadata": {
+      "type": "policy_row",
+      "level": "SDE-1",
+      "max_reimbursement": 20000,
+      "page": 2,
+      "source": "data/policy/Employee Reimbursement Policy.pdf"
+    }
+  },
+  {
+    "text": "SDE-2 reimbursement slab: maximum reimbursement is INR 30000.",
+    "metadata": {
+      "type": "policy_row",
+      "level": "SDE-2",
+      "max_reimbursement": 30000,
+      "page": 2,
+      "source": "data/policy/Employee Reimbursement Policy.pdf"
+    }
+  },
+  {
+    "text": "SDE-3 reimbursement slab: maximum reimbursement is INR 45000.",
+    "metadata": {
+      "type": "policy_row",
+      "level": "SDE-3",
+      "max_reimbursement": 45000,
+      "page": 2,
+      "source": "data/policy/Employee Reimbursement Policy.pdf"
+    }
+  },
+  {
+    "text": "MANAGER reimbursement slab: maximum reimbursement is INR 45000.",
+    "metadata": {
+      "type": "policy_row",
+      "level": "MANAGER",
+      "max_reimbursement": 45000,
+      "page": 2,
+      "source": "data/policy/Employee Reimbursement Policy.pdf"
+    }
+  }
+]

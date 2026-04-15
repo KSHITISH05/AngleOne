@@ -1,0 +1,109 @@
+{
+    "name": "bill-reimbursement-rag-flow",
+    "description": "OCR -> Extract -> Retrieve policy -> Compute reimbursement -> Persist & HR escalation",
+    "nodes": [
+      {
+        "id": "http_ingest",
+        "type": "trigger.http",
+        "name": "HTTP Ingest",
+        "config": {
+          "method": "POST",
+          "path": "/ingest",
+          "description": "Receives uploaded bill(s). Payload: { employee_id, employee_level, files: [url|path] }"
+        }
+      },
+      {
+        "id": "vision_ocr",
+        "type": "action.llm",
+        "name": "Vision OCR",
+        "config": {
+          "runtime": "python",
+          "handler": "vision_ocr_handler",
+          "description": "Call OpenAI Vision (or Tesseract fallback) to get raw text from image/pdf. Input: file path/url. Output: raw_text_per_file"
+        }
+      },
+      {
+        "id": "llm_extractor",
+        "type": "action.llm",
+        "name": "LLM Extractor",
+        "config": {
+          "runtime": "python",
+          "handler": "llm_extractor_handler",
+          "prompt": "You are a JSON extractor. Input is raw OCR text for a single bill. Output strictly JSON: { total_amount, currency, date (YYYY-MM-DD or null), vendor, invoice_number (or null), gst_number (or null), employee_name_or_id (or null), ocr_confidence }. Return JSON only.",
+          "description": "Converts OCR text -> structured bill JSON"
+        }
+      },
+      {
+        "id": "normalize",
+        "type": "action.code",
+        "name": "Normalize",
+        "config": {
+          "runtime": "python",
+          "handler": "normalize_handler",
+          "description": "Normalizes amounts, dates, currency; sums multiple bills into a submission-level total"
+        }
+      },
+      {
+        "id": "policy_retriever",
+        "type": "action.custom",
+        "name": "Policy Retriever (Chroma)",
+        "config": {
+          "runtime": "python",
+          "handler": "policy_retriever_handler",
+          "description": "Queries Chroma vector store with a natural-language prompt like 'policy for SDE-1 reimbursement slab' and returns top policy doc and metadata (level, max_reimbursement). Uses CHROMA_PERSIST_DIR and OpenAI embeddings."
+        }
+      },
+      {
+        "id": "compute_reimbursement",
+        "type": "action.code",
+        "name": "Compute Reimbursement",
+        "config": {
+          "runtime": "python",
+          "handler": "compute_handler",
+          "description": "Business logic: reimbursed = min(total_amount, slab); surplus = total_amount - reimbursed"
+        }
+      },
+      {
+        "id": "persist_db",
+        "type": "action.code",
+        "name": "Persist DB",
+        "config": {
+          "runtime": "python",
+          "handler": "persist_handler",
+          "description": "Insert bill(s), reimbursement record, and HR ticket (if surplus>0) into SQLite"
+        }
+      },
+      {
+        "id": "hr_notification",
+        "type": "action.external",
+        "name": "HR Notification",
+        "config": {
+          "runtime": "python",
+          "handler": "hr_notify_handler",
+          "description": "Create an HR escalation entry; optionally send email/Slack. For prototype, it will write the ticket to DB and log the event."
+        }
+      },
+      {
+        "id": "http_response",
+        "type": "action.http_response",
+        "name": "Return Response",
+        "config": {
+          "runtime": "python",
+          "handler": "http_response_handler",
+          "description": "Return the final response to the caller with reimbursement, surplus, and ticket id if any"
+        }
+      }
+    ],
+    "edges": [
+      ["http_ingest", "vision_ocr"],
+      ["vision_ocr", "llm_extractor"],
+      ["llm_extractor", "normalize"],
+      ["normalize", "policy_retriever"],
+      ["policy_retriever", "compute_reimbursement"],
+      ["compute_reimbursement", "persist_db"],
+      ["compute_reimbursement", "hr_notification"],
+      ["persist_db", "http_response"],
+      ["hr_notification", "http_response"]
+    ]
+  }
+  

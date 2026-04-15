@@ -1,0 +1,118 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8" />
+<title>Employee Upload - Reimbursement Demo</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        max-width: 800px;
+        margin: 50px auto;
+        padding: 20px;
+        background-color: #f5f5f5;
+    }
+    h2 {
+        color: #333;
+    }
+    form {
+        background: white;
+        padding: 20px;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    label {
+        display: block;
+        margin-top: 10px;
+        font-weight: bold;
+    }
+    input[type="text"], input[type="file"] {
+        width: 100%;
+        padding: 8px;
+        margin-top: 5px;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        box-sizing: border-box;
+    }
+    button {
+        background-color: #4CAF50;
+        color: white;
+        padding: 10px 20px;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        margin-top: 15px;
+        font-size: 16px;
+    }
+    button:hover {
+        background-color: #45a049;
+    }
+    #result {
+        background: white;
+        padding: 15px;
+        border-radius: 8px;
+        margin-top: 20px;
+        border: 1px solid #ddd;
+        white-space: pre-wrap;
+        font-family: monospace;
+        max-height: 500px;
+        overflow-y: auto;
+    }
+    .loading {
+        color: #666;
+        font-style: italic;
+    }
+</style>
+</head>
+<body>
+<h2>Upload Bills for Reimbursement</h2>
+<form id="uploadForm">
+<label>Employee ID:</label>
+<input id="employee_id" type="text" value="ravi_001"/><br/>
+
+<label>Employee Level:</label>
+<input id="employee_level" type="text" value="SDE-1"/><br/>
+
+<label>Files (images, PDFs, or text files):</label>
+<input id="files" type="file" multiple/><br/>
+
+<button type="submit">Upload and Process</button>
+</form>
+
+<h3>Result</h3>
+<pre id="result" class="loading">Ready to upload...</pre>
+
+<script>
+const form = document.getElementById('uploadForm');
+form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const emp = document.getElementById('employee_id').value;
+    const lvl = document.getElementById('employee_level').value;
+    const files = document.getElementById('files').files;
+    
+    if (files.length === 0) {
+        document.getElementById('result').textContent = 'Error: Please select at least one file.';
+        return;
+    }
+    
+    const fd = new FormData();
+    fd.append('employee_id', emp);
+    fd.append('employee_level', lvl);
+    for (let i = 0; i < files.length; i++) {
+        fd.append('files', files[i]);
+    }
+    
+    document.getElementById('result').textContent = 'Uploading and processing... Please wait.';
+    
+    try {
+        const res = await fetch('/ingest', { method: 'POST', body: fd });
+        const data = await res.json();
+        document.getElementById('result').textContent = JSON.stringify(data, null, 2);
+    } catch (error) {
+        document.getElementById('result').textContent = 'Error: ' + error.message;
+    }
+});
+</script>
+</body>
+</html>
+
+
